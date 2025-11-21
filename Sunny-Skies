@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Pixel Journey</title>
+<style>
+  body {
+    margin: 0;
+    background-color: #222;
+    font-family: 'Press Start 2P', cursive;
+    color: #fff;
+    overflow: hidden;
+  }
+  #gameCanvas {
+    display: block;
+    margin: 0 auto;
+    background-color: #111;
+    border: 5px solid #555;
+  }
+  .message {
+    position: absolute;
+    background-color: rgba(0,0,0,0.7);
+    border: 2px solid #fff;
+    padding: 10px;
+    border-radius: 5px;
+    max-width: 200px;
+    display: none;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<div id="msg1" class="message">We met at a little coffee shop in 2022. ☕❤️</div>
+<div id="msg2" class="message">First trip together was amazing! 🚗🌄</div>
+<div id="msg3" class="message">We laughed a lot during that rainy night. 🌧️😂</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const player = { x: 50, y: 50, size: 32, color: '#ff0055' };
+const letters = [
+  { x: 200, y: 100, msg: 'msg1' },
+  { x: 400, y: 300, msg: 'msg2' },
+  { x: 600, y: 500, msg: 'msg3' }
+];
+
+function drawPlayer() {
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+}
+
+function drawLetters() {
+  letters.forEach(letter => {
+    ctx.fillStyle = '#ffff00';
+    ctx.fillRect(letter.x, letter.y, 24, 24);
+  });
+}
+
+function checkCollision() {
+  letters.forEach(letter => {
+    if (
+      player.x < letter.x + 24 &&
+      player.x + player.size > letter.x &&
+      player.y < letter.y + 24 &&
+      player.y + player.size > letter.y
+    ) {
+      document.getElementById(letter.msg).style.display = 'block';
+      document.getElementById(letter.msg).style.left = letter.x + 'px';
+      document.getElementById(letter.msg).style.top = letter.y - 50 + 'px';
+    } else {
+      document.getElementById(letter.msg).style.display = 'none';
+    }
+  });
+}
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawLetters();
+  drawPlayer();
+  checkCollision();
+  requestAnimationFrame(gameLoop);
+}
+
+document.addEventListener('keydown', e => {
+  const speed = 5;
+  if(e.key === 'ArrowUp') player.y -= speed;
+  if(e.key === 'ArrowDown') player.y += speed;
+  if(e.key === 'ArrowLeft') player.x -= speed;
+  if(e.key === 'ArrowRight') player.x += speed;
+});
+
+gameLoop();
+</script>
+
+</body>
+</html>
